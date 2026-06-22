@@ -14,7 +14,7 @@ This repository includes implementations of,
 
 Each project includes:
 
-* Real-world dataset
+* Real world dataset
 * Data preprocessing
 * Model building
 * Evaluation metrics
@@ -110,7 +110,7 @@ Datasets are sourced from:
 ✔ Clean and well-structured code<br/>
 ✔ Visualizations for better understanding<br/>
 ✔ Comparison between algorithms<br/>
-✔ Real-world problem statements<br/>
+✔ Real world problem statements<br/>
 ✔ Beginner-friendly explanations<br/>
 
 ---
