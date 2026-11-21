@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Iris KNN — ML Analytics Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,300&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+<style>
+  :root {
+    --navy: #0c1220;
+    --navy2: #131d30;
+    --navy3: #192438;
+    --card: #1a2844;
+    --card2: #1e2f50;
+    --teal: #0fd4c0;
+    --teal2: #06b6d4;
+    --purple: #a78bfa;
+    --rose: #fb7185;
+    --amber: #fbbf24;
+    --green: #34d399;
+    --setosa: #0fd4c0;
+    --versicolor: #a78bfa;
+    --virginica: #fb7185;
+    --text: #e2eaf7;
+    --muted: #7a90b5;
+    --border: rgba(255,255,255,0.07);
+    --glow: 0 0 30px rgba(15,212,192,0.12);
+    --shadow: 0 4px 24px rgba(0,0,0,0.4);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Poppins', sans-serif;
+    background: var(--navy);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── Noise texture overlay ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.6;
+  }
+
+  /* ── Grid lines background ── */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(15,212,192,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(15,212,192,0.025) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrap { position: relative; z-index: 1; max-width: 1600px; margin: 0 auto; padding: 0 24px 60px; }
+
+  /* ── Header ── */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 28px 0 32px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 32px;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .logo-area { display: flex; align-items: center; gap: 14px; }
+  .logo-icon {
+    width: 44px; height: 44px;
+    background: linear-gradient(135deg, var(--teal), var(--teal2));
+    border-radius: 10px;
+    display: grid; place-items: center;
+    font-size: 20px;
+    box-shadow: 0 0 20px rgba(15,212,192,0.3);
+  }
+  .logo-text { line-height: 1.2; }
+  .logo-text h1 { font-size: 20px; font-weight: 700; letter-spacing: -0.3px; }
+  .logo-text span { font-size: 11px; color: var(--muted); font-family: 'Poppins', sans-serif; text-transform: uppercase; letter-spacing: 1.5px; }
+  .header-badges { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .badge {
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    border: 1px solid;
+  }
+  .badge-teal { background: rgba(15,212,192,0.1); border-color: rgba(15,212,192,0.3); color: var(--teal); }
+  .badge-purple { background: rgba(167,139,250,0.1); border-color: rgba(167,139,250,0.3); color: var(--purple); }
+  .badge-green { background: rgba(52,211,153,0.1); border-color: rgba(52,211,153,0.3); color: var(--green); }
+
+  /* ── KPI Cards ── */
+  .kpi-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; margin-bottom: 28px; }
+  @media(max-width: 1100px) { .kpi-row { grid-template-columns: repeat(3, 1fr); } }
+  @media(max-width: 700px) { .kpi-row { grid-template-columns: 1fr 1fr; } }
+
+  .kpi-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 20px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .kpi-card:hover { transform: translateY(-2px); box-shadow: var(--glow), var(--shadow); }
+  .kpi-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    border-radius: 14px 14px 0 0;
+  }
+  .kpi-card:nth-child(1)::before { background: linear-gradient(90deg, var(--teal), var(--teal2)); }
+  .kpi-card:nth-child(2)::before { background: linear-gradient(90deg, var(--purple), #c4b5fd); }
+  .kpi-card:nth-child(3)::before { background: linear-gradient(90deg, var(--rose), #fda4af); }
+  .kpi-card:nth-child(4)::before { background: linear-gradient(90deg, var(--green), #6ee7b7); }
+  .kpi-card:nth-child(5)::before { background: linear-gradient(90deg, var(--amber), #fde68a); }
+
+  .kpi-label { font-size: 10px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--muted); font-family: 'Poppins', sans-serif; margin-bottom: 10px; }
+  .kpi-value { font-size: 36px; font-weight: 800; letter-spacing: -1px; line-height: 1; margin-bottom: 10px; }
+  .kpi-card:nth-child(1) .kpi-value { color: var(--teal); }
+  .kpi-card:nth-child(2) .kpi-value { color: var(--purple); }
+  .kpi-card:nth-child(3) .kpi-value { color: var(--rose); }
+  .kpi-card:nth-child(4) .kpi-value { color: var(--green); }
+  .kpi-card:nth-child(5) .kpi-value { color: var(--amber); }
+  .kpi-badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-family: 'Poppins', sans-serif; font-size: 10px;
+    padding: 3px 8px; border-radius: 4px;
+    background: rgba(52,211,153,0.12); color: var(--green);
+    border: 1px solid rgba(52,211,153,0.25);
+  }
+
+  /* ── Filter Panel ── */
+  .filter-panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px 24px;
+    margin-bottom: 28px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    align-items: flex-end;
+  }
+  .filter-group { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 140px; }
+  .filter-label { font-size: 10px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--muted); font-family: 'Poppins', sans-serif; }
+  .filter-select, .filter-range {
+    background: var(--navy3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    padding: 8px 12px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 12px;
+    outline: none;
+    transition: border-color 0.2s;
+    appearance: none;
+    cursor: pointer;
+  }
+  .filter-select:focus, .filter-range:focus { border-color: var(--teal); }
+  .filter-range { padding: 4px 0; background: transparent; border: none; accent-color: var(--teal); width: 100%; }
+  .range-val { font-family: 'Poppins', sans-serif; font-size: 11px; color: var(--teal); text-align: right; }
+  .btn-reset {
+    background: rgba(15,212,192,0.1);
+    border: 1px solid rgba(15,212,192,0.3);
+    color: var(--teal);
+    border-radius: 8px;
+    padding: 8px 18px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.2s;
+    white-space: nowrap;
+    align-self: flex-end;
+  }
+  .btn-reset:hover { background: rgba(15,212,192,0.2); }
+
+  /* ── Section labels ── */
+  .section-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--muted);
+    font-family: 'Poppins', sans-serif;
+    margin-bottom: 16px;
+    margin-top: 8px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  /* ── Chart Grid ── */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+  .grid-auto { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 20px; margin-bottom: 20px; }
+  @media(max-width:900px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+  .chart-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px;
+    position: relative;
+    transition: box-shadow 0.2s;
+  }
+  .chart-card:hover { box-shadow: var(--shadow); }
+  .chart-card.full { grid-column: 1 / -1; }
+  .chart-title {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+  }
+  .chart-sub {
+    font-size: 10px;
+    color: var(--muted);
+    font-family: 'Poppins', sans-serif;
+    margin-bottom: 18px;
+  }
+  .canvas-wrap { position: relative; }
+
+  /* ── Confusion Matrix ── */
+  .conf-matrix {
+    display: grid;
+    grid-template-columns: auto repeat(3, 1fr);
+    grid-template-rows: auto repeat(3, 1fr);
+    gap: 4px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 11px;
+  }
+  .conf-header {
+    display: contents;
+  }
+  .conf-cell {
+    padding: 14px 8px;
+    border-radius: 6px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+  }
+  .conf-val { font-size: 22px; font-weight: 700; line-height: 1; }
+  .conf-pct { font-size: 10px; opacity: 0.7; }
+  .conf-label-h { padding: 6px; text-align: center; color: var(--muted); font-size: 10px; letter-spacing: 0.5px; }
+  .conf-label-v { padding: 6px; text-align: right; color: var(--muted); font-size: 10px; display: flex; align-items: center; justify-content: flex-end; }
+  .conf-corner { padding: 6px; }
+  .conf-diag { background: rgba(15,212,192,0.18); color: var(--teal); }
+  .conf-off { background: rgba(251,113,133,0.1); color: var(--rose); }
+  .conf-zero { background: rgba(255,255,255,0.03); color: var(--muted); }
+
+  /* ── Correlation Heatmap ── */
+  .corr-matrix {
+    display: grid;
+    grid-template-columns: auto repeat(4, 1fr);
+    gap: 3px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 10px;
+  }
+  .corr-cell {
+    padding: 12px 6px;
+    border-radius: 5px;
+    text-align: center;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .corr-label { padding: 12px 8px; color: var(--muted); display: flex; align-items: center; justify-content: flex-end; font-size: 10px; white-space: nowrap; }
+  .corr-header-cell { padding: 8px 4px; color: var(--muted); text-align: center; font-size: 10px; }
+
+  /* ── Classification Report ── */
+  .clf-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: 'Poppins', sans-serif;
+    font-size: 12px;
+  }
+  .clf-table th {
+    text-align: right; padding: 8px 12px;
+    color: var(--muted); font-size: 10px;
+    letter-spacing: 1px; text-transform: uppercase;
+    border-bottom: 1px solid var(--border);
+    font-weight: 400;
+  }
+  .clf-table th:first-child { text-align: left; }
+  .clf-table td {
+    text-align: right; padding: 10px 12px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+  .clf-table td:first-child { text-align: left; }
+  .clf-table tr:last-child td { border-bottom: none; font-weight: 600; }
+  .clf-table .row-setosa td:first-child { color: var(--setosa); }
+  .clf-table .row-versicolor td:first-child { color: var(--versicolor); }
+  .clf-table .row-virginica td:first-child { color: var(--virginica); }
+  .clf-table .row-avg td:first-child { color: var(--text); border-top: 1px solid var(--border); padding-top: 14px; }
+  .clf-table .row-avg td { border-top: 1px solid var(--border); padding-top: 14px; }
+  .clf-bar {
+    display: inline-block;
+    height: 3px;
+    background: var(--teal);
+    border-radius: 2px;
+    margin-left: 6px;
+    vertical-align: middle;
+    opacity: 0.6;
+  }
+
+  /* ── Insights Panel ── */
+  .insights-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-bottom: 28px; }
+  .insight-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    border-left: 3px solid;
+    transition: transform 0.2s;
+  }
+  .insight-card:hover { transform: translateX(4px); }
+  .insight-card:nth-child(1) { border-left-color: var(--teal); }
+  .insight-card:nth-child(2) { border-left-color: var(--purple); }
+  .insight-card:nth-child(3) { border-left-color: var(--green); }
+  .insight-card:nth-child(4) { border-left-color: var(--rose); }
+  .insight-card:nth-child(5) { border-left-color: var(--amber); }
+  .insight-icon {
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    display: grid; place-items: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+  .insight-card:nth-child(1) .insight-icon { background: rgba(15,212,192,0.12); }
+  .insight-card:nth-child(2) .insight-icon { background: rgba(167,139,250,0.12); }
+  .insight-card:nth-child(3) .insight-icon { background: rgba(52,211,153,0.12); }
+  .insight-card:nth-child(4) .insight-icon { background: rgba(251,113,133,0.12); }
+  .insight-card:nth-child(5) .insight-icon { background: rgba(251,191,36,0.12); }
+  .insight-body {}
+  .insight-title { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+  .insight-desc { font-size: 11px; color: var(--muted); line-height: 1.5; font-family: 'Poppins', sans-serif; }
+
+  /* ── Legend ── */
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 11px; font-family: 'Poppins', sans-serif; color: var(--muted); }
+  .legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+  /* ── Scrollbar ── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--navy); }
+  ::-webkit-scrollbar-thumb { background: var(--card2); border-radius: 3px; }
+
+  /* ── Fade in ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .kpi-card, .chart-card, .insight-card {
+    animation: fadeUp 0.5s ease both;
+  }
+  .kpi-card:nth-child(1) { animation-delay: 0.05s; }
+  .kpi-card:nth-child(2) { animation-delay: 0.1s; }
+  .kpi-card:nth-child(3) { animation-delay: 0.15s; }
+  .kpi-card:nth-child(4) { animation-delay: 0.2s; }
+  .kpi-card:nth-child(5) { animation-delay: 0.25s; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header>
+    <div class="logo-area">
+      <div class="logo-icon">🌸</div>
+      <div class="logo-text">
+        <h1>Iris Flower Analytics</h1>
+        <span>KNN Classification · ML Portfolio Dashboard</span>
+      </div>
+    </div>
+    <div class="header-badges">
+      <span class="badge badge-teal">KNN Classifier</span>
+      <span class="badge badge-purple">StandardScaler</span>
+      <span class="badge badge-green">Scikit-learn</span>
+      <span class="badge badge-teal" id="live-count">150 Samples</span>
+    </div>
+  </header>
+
+  <!-- KPI CARDS -->
+  <div class="kpi-row">
+    <div class="kpi-card">
+      <div class="kpi-label">Test Accuracy</div>
+      <div class="kpi-value">93.3%</div>
+      <span class="kpi-badge">28 / 30 test flowers</span>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Precision Score</div>
+      <div class="kpi-value">94.4%</div>
+      <span class="kpi-badge">Macro Avg</span>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Recall Score</div>
+      <div class="kpi-value">93.3%</div>
+      <span class="kpi-badge">Macro Avg</span>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">5-Fold CV Accuracy</div>
+      <div class="kpi-value">96.0%</div>
+      <span class="kpi-badge">± 2.5% · all 150 rows</span>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Samples Analyzed</div>
+      <div class="kpi-value" id="kpi-samples">150</div>
+      <span class="kpi-badge">▲ 3 Classes</span>
+    </div>
+  </div>
+
+  <!-- FILTER PANEL -->
+  <div class="filter-panel">
+    <div class="filter-group">
+      <div class="filter-label">Species Filter</div>
+      <select class="filter-select" id="filter-species" onchange="applyFilters()">
+        <option value="all">All Species</option>
+        <option value="Iris-setosa">Iris Setosa</option>
+        <option value="Iris-versicolor">Iris Versicolor</option>
+        <option value="Iris-virginica">Iris Virginica</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <div class="filter-label">Petal Length ≥ <span class="range-val" id="val-pl">1.0</span>cm</div>
+      <input class="filter-range" type="range" id="filter-pl" min="1.0" max="6.9" step="0.1" value="1.0" oninput="document.getElementById('val-pl').textContent=parseFloat(this.value).toFixed(1); applyFilters()">
+    </div>
+    <div class="filter-group">
+      <div class="filter-label">Sepal Width ≥ <span class="range-val" id="val-sw">2.0</span>cm</div>
+      <input class="filter-range" type="range" id="filter-sw" min="2.0" max="4.4" step="0.1" value="2.0" oninput="document.getElementById('val-sw').textContent=parseFloat(this.value).toFixed(1); applyFilters()">
+    </div>
+    <div class="filter-group">
+      <div class="filter-label">Sepal Length ≥ <span class="range-val" id="val-sl">4.0</span>cm</div>
+      <input class="filter-range" type="range" id="filter-sl" min="4.0" max="7.9" step="0.1" value="4.0" oninput="document.getElementById('val-sl').textContent=parseFloat(this.value).toFixed(1); applyFilters()">
+    </div>
+    <button class="btn-reset" onclick="resetFilters()">↺ Reset</button>
+  </div>
+
+  <!-- SECTION 1: OVERVIEW -->
+  <div class="section-label">Model Overview</div>
+  <div class="grid-3">
+    <div class="chart-card">
+      <div class="chart-title">Species Distribution</div>
+      <div class="chart-sub">Donut · Class balance across dataset</div>
+      <div class="canvas-wrap" style="height:230px"><canvas id="chart-donut"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Model Performance Radar</div>
+      <div class="chart-sub">Radar · Test-set metrics + cross-validated accuracy</div>
+      <div class="canvas-wrap" style="height:230px"><canvas id="chart-radar"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">K Value vs Accuracy</div>
+      <div class="chart-sub">Line · 5-fold CV on training set, best K = 5</div>
+      <div class="canvas-wrap" style="height:230px"><canvas id="chart-k"></canvas></div>
+    </div>
+  </div>
+
+  <!-- SECTION 2: FEATURES -->
+  <div class="section-label">Feature Analysis</div>
+  <div class="grid-2">
+    <div class="chart-card">
+      <div class="chart-title">Feature Distributions</div>
+      <div class="chart-sub">Histogram · Frequency by feature value</div>
+      <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
+        <button class="badge badge-teal" onclick="showHistogram('sepalLength')" style="cursor:pointer">Sepal Length</button>
+        <button class="badge badge-purple" onclick="showHistogram('sepalWidth')" style="cursor:pointer">Sepal Width</button>
+        <button class="badge badge-teal" onclick="showHistogram('petalLength')" style="cursor:pointer">Petal Length</button>
+        <button class="badge badge-purple" onclick="showHistogram('petalWidth')" style="cursor:pointer">Petal Width</button>
+      </div>
+      <div class="canvas-wrap" style="height:220px"><canvas id="chart-hist"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Petal Length vs Petal Width</div>
+      <div class="chart-sub">Scatter · Color-coded by species</div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:var(--setosa)"></div>Setosa</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--versicolor)"></div>Versicolor</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--virginica)"></div>Virginica</div>
+      </div>
+      <div class="canvas-wrap" style="height:220px"><canvas id="chart-scatter"></canvas></div>
+    </div>
+  </div>
+
+  <!-- SECTION 3: MODEL DIAGNOSTICS -->
+  <div class="section-label">Model Diagnostics</div>
+  <div class="grid-2">
+    <div class="chart-card">
+      <div class="chart-title">Confusion Matrix</div>
+      <div class="chart-sub">Heatmap · Held-out test set (30 flowers), not affected by filters</div>
+      <div id="conf-matrix-container" style="margin-top:10px"></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Prediction Confidence Distribution</div>
+      <div class="chart-sub">Share of the 5 nearest neighbours that agree · test set</div>
+      <div class="canvas-wrap" style="height:230px"><canvas id="chart-confidence"></canvas></div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="chart-card">
+      <div class="chart-title">Feature Correlation Heatmap</div>
+      <div class="chart-sub">Matrix · Pearson correlation coefficients</div>
+      <div id="corr-matrix-container" style="margin-top:10px"></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Species by Feature Size Range</div>
+      <div class="chart-sub">Stacked Bar · Small / Medium / Large features</div>
+      <div class="canvas-wrap" style="height:230px"><canvas id="chart-stacked"></canvas></div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="chart-card">
+      <div class="chart-title">Feature Importance Bubble Chart</div>
+      <div class="chart-sub">Bubble · Variance × accuracy using that feature alone</div>
+      <div class="canvas-wrap" style="height:260px"><canvas id="chart-bubble"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Classification Report</div>
+      <div class="chart-sub">Table · Per-class metrics on the held-out test set</div>
+      <div id="clf-report" style="margin-top:10px"></div>
+    </div>
+  </div>
+
+  <!-- AI INSIGHTS -->
+  <div class="section-label">AI Insights</div>
+  <div class="insights-grid" id="insights-grid">
+  </div>
+
+</div>
+
+<script>
+// ═══════════════════════════════════════════════
+// DATASET
+// ═══════════════════════════════════════════════
+const RAW_DATA = [
+  [5.1,3.5,1.4,0.2,"Iris-setosa"],[4.9,3.0,1.4,0.2,"Iris-setosa"],[4.7,3.2,1.3,0.2,"Iris-setosa"],
+  [4.6,3.1,1.5,0.2,"Iris-setosa"],[5.0,3.6,1.4,0.2,"Iris-setosa"],[5.4,3.9,1.7,0.4,"Iris-setosa"],
+  [4.6,3.4,1.4,0.3,"Iris-setosa"],[5.0,3.4,1.5,0.2,"Iris-setosa"],[4.4,2.9,1.4,0.2,"Iris-setosa"],
+  [4.9,3.1,1.5,0.1,"Iris-setosa"],[5.4,3.7,1.5,0.2,"Iris-setosa"],[4.8,3.4,1.6,0.2,"Iris-setosa"],
+  [4.8,3.0,1.4,0.1,"Iris-setosa"],[4.3,3.0,1.1,0.1,"Iris-setosa"],[5.8,4.0,1.2,0.2,"Iris-setosa"],
+  [5.7,4.4,1.5,0.4,"Iris-setosa"],[5.4,3.9,1.3,0.4,"Iris-setosa"],[5.1,3.5,1.4,0.3,"Iris-setosa"],
+  [5.7,3.8,1.7,0.3,"Iris-setosa"],[5.1,3.8,1.5,0.3,"Iris-setosa"],[5.4,3.4,1.7,0.2,"Iris-setosa"],
+  [5.1,3.7,1.5,0.4,"Iris-setosa"],[4.6,3.6,1.0,0.2,"Iris-setosa"],[5.1,3.3,1.7,0.5,"Iris-setosa"],
+  [4.8,3.4,1.9,0.2,"Iris-setosa"],[5.0,3.0,1.6,0.2,"Iris-setosa"],[5.0,3.4,1.6,0.4,"Iris-setosa"],
+  [5.2,3.5,1.5,0.2,"Iris-setosa"],[5.2,3.4,1.4,0.2,"Iris-setosa"],[4.7,3.2,1.6,0.2,"Iris-setosa"],
+  [4.8,3.1,1.6,0.2,"Iris-setosa"],[5.4,3.4,1.5,0.4,"Iris-setosa"],[5.2,4.1,1.5,0.1,"Iris-setosa"],
+  [5.5,4.2,1.4,0.2,"Iris-setosa"],[4.9,3.1,1.5,0.1,"Iris-setosa"],[5.0,3.2,1.2,0.2,"Iris-setosa"],
+  [5.5,3.5,1.3,0.2,"Iris-setosa"],[4.9,3.1,1.5,0.1,"Iris-setosa"],[4.4,3.0,1.3,0.2,"Iris-setosa"],
+  [5.1,3.4,1.5,0.2,"Iris-setosa"],[5.0,3.5,1.3,0.3,"Iris-setosa"],[4.5,2.3,1.3,0.3,"Iris-setosa"],
+  [4.4,3.2,1.3,0.2,"Iris-setosa"],[5.0,3.5,1.6,0.6,"Iris-setosa"],[5.1,3.8,1.9,0.4,"Iris-setosa"],
+  [4.8,3.0,1.4,0.3,"Iris-setosa"],[5.1,3.8,1.6,0.2,"Iris-setosa"],[4.6,3.2,1.4,0.2,"Iris-setosa"],
+  [5.3,3.7,1.5,0.2,"Iris-setosa"],[5.0,3.3,1.4,0.2,"Iris-setosa"],
+  [7.0,3.2,4.7,1.4,"Iris-versicolor"],[6.4,3.2,4.5,1.5,"Iris-versicolor"],[6.9,3.1,4.9,1.5,"Iris-versicolor"],
+  [5.5,2.3,4.0,1.3,"Iris-versicolor"],[6.5,2.8,4.6,1.5,"Iris-versicolor"],[5.7,2.8,4.5,1.3,"Iris-versicolor"],
+  [6.3,3.3,4.7,1.6,"Iris-versicolor"],[4.9,2.4,3.3,1.0,"Iris-versicolor"],[6.6,2.9,4.6,1.3,"Iris-versicolor"],
+  [5.2,2.7,3.9,1.4,"Iris-versicolor"],[5.0,2.0,3.5,1.0,"Iris-versicolor"],[5.9,3.0,4.2,1.5,"Iris-versicolor"],
+  [6.0,2.2,4.0,1.0,"Iris-versicolor"],[6.1,2.9,4.7,1.4,"Iris-versicolor"],[5.6,2.9,3.6,1.3,"Iris-versicolor"],
+  [6.7,3.1,4.4,1.4,"Iris-versicolor"],[5.6,3.0,4.5,1.5,"Iris-versicolor"],[5.8,2.7,4.1,1.0,"Iris-versicolor"],
+  [6.2,2.2,4.5,1.5,"Iris-versicolor"],[5.6,2.5,3.9,1.1,"Iris-versicolor"],[5.9,3.2,4.8,1.8,"Iris-versicolor"],
+  [6.1,2.8,4.0,1.3,"Iris-versicolor"],[6.3,2.5,4.9,1.5,"Iris-versicolor"],[6.1,2.8,4.7,1.2,"Iris-versicolor"],
+  [6.4,2.9,4.3,1.3,"Iris-versicolor"],[6.6,3.0,4.4,1.4,"Iris-versicolor"],[6.8,2.8,4.8,1.4,"Iris-versicolor"],
+  [6.7,3.0,5.0,1.7,"Iris-versicolor"],[6.0,2.9,4.5,1.5,"Iris-versicolor"],[5.7,2.6,3.5,1.0,"Iris-versicolor"],
+  [5.5,2.4,3.8,1.1,"Iris-versicolor"],[5.5,2.4,3.7,1.0,"Iris-versicolor"],[5.8,2.7,3.9,1.2,"Iris-versicolor"],
+  [6.0,2.7,5.1,1.6,"Iris-versicolor"],[5.4,3.0,4.5,1.5,"Iris-versicolor"],[6.0,3.4,4.5,1.6,"Iris-versicolor"],
+  [6.7,3.1,4.7,1.5,"Iris-versicolor"],[6.3,2.3,4.4,1.3,"Iris-versicolor"],[5.6,3.0,4.1,1.3,"Iris-versicolor"],
+  [5.5,2.5,4.0,1.3,"Iris-versicolor"],[5.5,2.6,4.4,1.2,"Iris-versicolor"],[6.1,3.0,4.6,1.4,"Iris-versicolor"],
+  [5.8,2.6,4.0,1.2,"Iris-versicolor"],[5.0,2.3,3.3,1.0,"Iris-versicolor"],[5.6,2.7,4.2,1.3,"Iris-versicolor"],
+  [5.7,3.0,4.2,1.2,"Iris-versicolor"],[5.7,2.9,4.2,1.3,"Iris-versicolor"],[6.2,2.9,4.3,1.3,"Iris-versicolor"],
+  [5.1,2.5,3.0,1.1,"Iris-versicolor"],[5.7,2.8,4.1,1.3,"Iris-versicolor"],
+  [6.3,3.3,6.0,2.5,"Iris-virginica"],[5.8,2.7,5.1,1.9,"Iris-virginica"],[7.1,3.0,5.9,2.1,"Iris-virginica"],
+  [6.3,2.9,5.6,1.8,"Iris-virginica"],[6.5,3.0,5.8,2.2,"Iris-virginica"],[7.6,3.0,6.6,2.1,"Iris-virginica"],
+  [4.9,2.5,4.5,1.7,"Iris-virginica"],[7.3,2.9,6.3,1.8,"Iris-virginica"],[6.7,2.5,5.8,1.8,"Iris-virginica"],
+  [7.2,3.6,6.1,2.5,"Iris-virginica"],[6.5,3.2,5.1,2.0,"Iris-virginica"],[6.4,2.7,5.3,1.9,"Iris-virginica"],
+  [6.8,3.0,5.5,2.1,"Iris-virginica"],[5.7,2.5,5.0,2.0,"Iris-virginica"],[5.8,2.8,5.1,2.4,"Iris-virginica"],
+  [6.4,3.2,5.3,2.3,"Iris-virginica"],[6.5,3.0,5.5,1.8,"Iris-virginica"],[7.7,3.8,6.7,2.2,"Iris-virginica"],
+  [7.7,2.6,6.9,2.3,"Iris-virginica"],[6.0,2.2,5.0,1.5,"Iris-virginica"],[6.9,3.2,5.7,2.3,"Iris-virginica"],
+  [5.6,2.8,4.9,2.0,"Iris-virginica"],[7.7,2.8,6.7,2.0,"Iris-virginica"],[6.3,2.7,4.9,1.8,"Iris-virginica"],
+  [6.7,3.3,5.7,2.1,"Iris-virginica"],[7.2,3.2,6.0,1.8,"Iris-virginica"],[6.2,2.8,4.8,1.8,"Iris-virginica"],
+  [6.1,3.0,4.9,1.8,"Iris-virginica"],[6.4,2.8,5.6,2.1,"Iris-virginica"],[7.2,3.0,5.8,1.6,"Iris-virginica"],
+  [7.4,2.8,6.1,1.9,"Iris-virginica"],[7.9,3.8,6.4,2.0,"Iris-virginica"],[6.4,2.8,5.6,2.2,"Iris-virginica"],
+  [6.3,2.8,5.1,1.5,"Iris-virginica"],[6.1,2.6,5.6,1.4,"Iris-virginica"],[7.7,3.0,6.1,2.3,"Iris-virginica"],
+  [6.3,3.4,5.6,2.4,"Iris-virginica"],[6.4,3.1,5.5,1.8,"Iris-virginica"],[6.0,3.0,4.8,1.8,"Iris-virginica"],
+  [6.9,3.1,5.4,2.1,"Iris-virginica"],[6.7,3.1,5.6,2.4,"Iris-virginica"],[6.9,3.1,5.1,2.3,"Iris-virginica"],
+  [5.8,2.7,5.1,1.9,"Iris-virginica"],[6.8,3.2,5.9,2.3,"Iris-virginica"],[6.7,3.3,5.7,2.5,"Iris-virginica"],
+  [6.7,3.0,5.2,2.3,"Iris-virginica"],[6.3,2.5,5.0,1.9,"Iris-virginica"],[6.5,3.0,5.2,2.0,"Iris-virginica"],
+  [6.2,3.4,5.4,2.3,"Iris-virginica"],[5.9,3.0,5.1,1.8,"Iris-virginica"]
+];
+
+// structured
+const DATA = RAW_DATA.map(r => ({
+  sl: r[0], sw: r[1], pl: r[2], pw: r[3], species: r[4]
+}));
+
+// Colors
+const COLORS = {
+  'Iris-setosa': '#0fd4c0',
+  'Iris-versicolor': '#a78bfa',
+  'Iris-virginica': '#fb7185'
+};
+const COLORS_A = {
+  'Iris-setosa': 'rgba(15,212,192,0.7)',
+  'Iris-versicolor': 'rgba(167,139,250,0.7)',
+  'Iris-virginica': 'rgba(251,113,133,0.7)'
+};
+
+// Global chart refs
+const charts = {};
+let filteredData = [...DATA];
+let activeHistFeature = 'petalLength';
+
+// ═══════════════════════════════════════════════
+// FILTER LOGIC
+// ═══════════════════════════════════════════════
+function applyFilters() {
+  const species = document.getElementById('filter-species').value;
+  const minPL = parseFloat(document.getElementById('filter-pl').value);
+  const minSW = parseFloat(document.getElementById('filter-sw').value);
+  const minSL = parseFloat(document.getElementById('filter-sl').value);
+
+  filteredData = DATA.filter(d => {
+    if (species !== 'all' && d.species !== species) return false;
+    if (d.pl < minPL) return false;
+    if (d.sw < minSW) return false;
+    if (d.sl < minSL) return false;
+    return true;
+  });
+
+  document.getElementById('kpi-samples').textContent = filteredData.length;
+  document.getElementById('live-count').textContent = filteredData.length + ' Samples';
+
+  updateAllCharts();
+  updateInsights();
+}
+
+function resetFilters() {
+  document.getElementById('filter-species').value = 'all';
+  document.getElementById('filter-pl').value = 1.0;
+  document.getElementById('filter-sw').value = 2.0;
+  document.getElementById('filter-sl').value = 4.0;
+  document.getElementById('val-pl').textContent = '1.0';
+  document.getElementById('val-sw').textContent = '2.0';
+  document.getElementById('val-sl').textContent = '4.0';
+  applyFilters();
+}
+
+// ═══════════════════════════════════════════════
+// CHART DEFAULTS
+// ═══════════════════════════════════════════════
+Chart.defaults.color = '#7a90b5';
+Chart.defaults.borderColor = 'rgba(255,255,255,0.06)';
+Chart.defaults.font.family = "'Poppins', sans-serif";
+Chart.defaults.font.size = 11;
+
+const tooltipPlugin = {
+  backgroundColor: '#1a2844',
+  titleColor: '#e2eaf7',
+  bodyColor: '#7a90b5',
+  borderColor: 'rgba(255,255,255,0.1)',
+  borderWidth: 1,
+  cornerRadius: 8,
+  padding: 10
+};
+
+// ═══════════════════════════════════════════════
+// DONUT CHART
+// ═══════════════════════════════════════════════
+function initDonut() {
+  const ctx = document.getElementById('chart-donut').getContext('2d');
+  const counts = countSpecies(filteredData);
+  charts.donut = new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels: ['Setosa', 'Versicolor', 'Virginica'],
+      datasets: [{
+        data: [counts.setosa, counts.versicolor, counts.virginica],
+        backgroundColor: ['rgba(15,212,192,0.85)','rgba(167,139,250,0.85)','rgba(251,113,133,0.85)'],
+        borderColor: '#131d30',
+        borderWidth: 3,
+        hoverOffset: 6
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      cutout: '65%',
+      plugins: {
+        tooltip: { ...tooltipPlugin, callbacks: {
+          label: ctx => ` ${ctx.label}: ${ctx.raw} (${Math.round(ctx.raw/filteredData.length*100)}%)`
+        }},
+        legend: { position: 'bottom', labels: { padding: 16, usePointStyle: true, pointStyleWidth: 8 } }
+      }
+    }
+  });
+}
+
+function updateDonut() {
+  const counts = countSpecies(filteredData);
+  charts.donut.data.datasets[0].data = [counts.setosa, counts.versicolor, counts.virginica];
+  charts.donut.update('active');
+}
+
+function countSpecies(d) {
+  return {
+    setosa: d.filter(x => x.species === 'Iris-setosa').length,
+    versicolor: d.filter(x => x.species === 'Iris-versicolor').length,
+    virginica: d.filter(x => x.species === 'Iris-virginica').length
+  };
+}
+
+// ═══════════════════════════════════════════════
+// RADAR CHART
+// ═══════════════════════════════════════════════
+function initRadar() {
+  const ctx = document.getElementById('chart-radar').getContext('2d');
+  charts.radar = new Chart(ctx, {
+    type: 'radar',
+    data: {
+      labels: ['Accuracy','Precision','Recall','F1 Score','CV Accuracy'],
+      datasets: [{
+        label: 'KNN Model',
+        data: [93.3, 94.4, 93.3, 93.3, 96.0],
+        borderColor: '#0fd4c0',
+        backgroundColor: 'rgba(15,212,192,0.15)',
+        pointBackgroundColor: '#0fd4c0',
+        pointRadius: 4,
+        borderWidth: 2
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      scales: {
+        r: {
+          min: 80, max: 100,
+          ticks: { stepSize: 5, font: { size: 9 }, backdropColor: 'transparent' },
+          grid: { color: 'rgba(255,255,255,0.06)' },
+          pointLabels: { font: { size: 10 }, color: '#7a90b5' },
+          angleLines: { color: 'rgba(255,255,255,0.06)' }
+        }
+      },
+      plugins: { legend: { display: false }, tooltip: tooltipPlugin }
+    }
+  });
+}
+
+// ═══════════════════════════════════════════════
+// K VALUE CHART
+// ═══════════════════════════════════════════════
+function initKChart() {
+  const ctx = document.getElementById('chart-k').getContext('2d');
+  // 5-fold cross-validated accuracy on the training set (from the notebook)
+  const kVals = [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15];
+  const acc = [94.2,95.0,95.8,95.8,96.7,95.8,95.8,95.8,95.8,96.7,95.8,96.7,95.0,95.8,95.8];
+  const bestIdx = 4; // K = 5
+  charts.k = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: kVals.map(v => 'K='+v),
+      datasets: [{
+        label: 'Accuracy %',
+        data: acc,
+        borderColor: '#a78bfa',
+        backgroundColor: 'rgba(167,139,250,0.15)',
+        pointBackgroundColor: acc.map((v,i) => i===bestIdx ? '#0fd4c0' : '#a78bfa'),
+        pointRadius: acc.map((v,i) => i===bestIdx ? 7 : 4),
+        borderWidth: 2,
+        tension: 0.4,
+        fill: true
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      scales: {
+        y: { min: 93, max: 98, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { callback: v => v+'%' } },
+        x: { grid: { display: false } }
+      },
+      plugins: {
+        legend: { display: false },
+        tooltip: { ...tooltipPlugin, callbacks: { label: ctx => ' Accuracy: ' + ctx.raw + '%' }}
+      }
+    }
+  });
+}
+
+// ═══════════════════════════════════════════════
+// HISTOGRAM
+// ═══════════════════════════════════════════════
+const FEAT_MAP = {
+  sepalLength: { key: 'sl', label: 'Sepal Length (cm)', min: 4.0, max: 8.0, bins: 10 },
+  sepalWidth: { key: 'sw', label: 'Sepal Width (cm)', min: 2.0, max: 4.5, bins: 10 },
+  petalLength: { key: 'pl', label: 'Petal Length (cm)', min: 1.0, max: 7.0, bins: 12 },
+  petalWidth: { key: 'pw', label: 'Petal Width (cm)', min: 0.0, max: 2.6, bins: 10 }
+};
+
+function buildHistData(feature) {
+  const f = FEAT_MAP[feature];
+  const binSize = (f.max - f.min) / f.bins;
+  const species = ['Iris-setosa','Iris-versicolor','Iris-virginica'];
+  const allBins = Array.from({length: f.bins}, (_,i) => (f.min + i*binSize + binSize/2).toFixed(1));
+
+  const datasets = species.map(sp => {
+    const counts = new Array(f.bins).fill(0);
+    filteredData.filter(d => d.species === sp).forEach(d => {
+      const idx = Math.min(Math.floor((d[f.key] - f.min) / binSize), f.bins - 1);
+      if (idx >= 0) counts[idx]++;
+    });
+    return { label: sp.replace('Iris-',''), data: counts, backgroundColor: COLORS_A[sp], borderColor: COLORS[sp], borderWidth: 1 };
+  });
+
+  return { labels: allBins, datasets, xLabel: f.label };
+}
+
+function initHistogram() {
+  const ctx = document.getElementById('chart-hist').getContext('2d');
+  const d = buildHistData(activeHistFeature);
+  charts.hist = new Chart(ctx, {
+    type: 'bar',
+    data: { labels: d.labels, datasets: d.datasets },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      scales: {
+        x: { stacked: false, grid: { display: false }, title: { display: true, text: d.xLabel, color: '#7a90b5', font: { size: 10 } } },
+        y: { grid: { color: 'rgba(255,255,255,0.05)' }, title: { display: true, text: 'Count', color: '#7a90b5', font: { size: 10 } } }
+      },
+      plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, pointStyleWidth: 8 }}, tooltip: tooltipPlugin },
+      barPercentage: 0.8, categoryPercentage: 0.7
+    }
+  });
+}
+
+function showHistogram(feature) {
+  activeHistFeature = feature;
+  const d = buildHistData(feature);
+  charts.hist.data.labels = d.labels;
+  charts.hist.data.datasets = d.datasets;
+  charts.hist.options.scales.x.title.text = d.xLabel;
+  charts.hist.update('active');
+}
+
+function updateHistogram() { showHistogram(activeHistFeature); }
+
+// ═══════════════════════════════════════════════
+// SCATTER
+// ═══════════════════════════════════════════════
+function buildScatterData() {
+  return ['Iris-setosa','Iris-versicolor','Iris-virginica'].map(sp => ({
+    label: sp.replace('Iris-',''),
+    data: filteredData.filter(d => d.species === sp).map(d => ({ x: d.pl, y: d.pw })),
+    backgroundColor: COLORS_A[sp],
+    pointRadius: 5,
+    pointHoverRadius: 7,
+    borderColor: COLORS[sp],
+    borderWidth: 1
+  }));
+}
+
+function initScatter() {
+  const ctx = document.getElementById('chart-scatter').getContext('2d');
+  charts.scatter = new Chart(ctx, {
+    type: 'scatter',
+    data: { datasets: buildScatterData() },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      scales: {
+        x: { title: { display: true, text: 'Petal Length (cm)', color: '#7a90b5' }, grid: { color: 'rgba(255,255,255,0.05)' } },
+        y: { title: { display: true, text: 'Petal Width (cm)', color: '#7a90b5' }, grid: { color: 'rgba(255,255,255,0.05)' } }
+      },
+      plugins: {
+        legend: { position: 'bottom', labels: { usePointStyle: true, pointStyleWidth: 8 } },
+        tooltip: { ...tooltipPlugin, callbacks: { label: ctx => ` ${ctx.dataset.label}: (${ctx.parsed.x}, ${ctx.parsed.y})` } }
+      }
+    }
+  });
+}
+
+function updateScatter() {
+  charts.scatter.data.datasets = buildScatterData();
+  charts.scatter.update('active');
+}
+
+// ═══════════════════════════════════════════════
+// CONFUSION MATRIX
+// ═══════════════════════════════════════════════
+function buildConfusionMatrix() {
+  // Real predictions on the held-out test set (K=5, from the notebook).
+  // Rows = actual, columns = predicted. Two virginica flowers were predicted as versicolor.
+  const matrix = [[10,0,0],[0,10,0],[0,2,8]];
+  return { matrix, labels: ['Setosa','Versic.','Virgini.'] };
+}
+
+function renderConfusionMatrix() {
+  const { matrix, labels } = buildConfusionMatrix();
+  const total = matrix.flat().reduce((s, v) => s + v, 0);
+  const colors = ['var(--setosa)','var(--versicolor)','var(--virginica)'];
+
+  let html = `<div class="conf-matrix">`;
+  html += `<div class="conf-corner"></div>`;
+  labels.forEach((l, i) => html += `<div class="conf-label-h" style="color:${colors[i]}">${l}</div>`);
+
+  for (let r = 0; r < 3; r++) {
+    html += `<div class="conf-label-v" style="color:${colors[r]}">${labels[r]}</div>`;
+    for (let c = 0; c < 3; c++) {
+      const val = matrix[r][c];
+      const pct = total > 0 ? Math.round(val / total * 100) : 0;
+      let cls = val === 0 ? 'conf-zero' : (r === c ? 'conf-diag' : 'conf-off');
+      html += `<div class="conf-cell ${cls}">
+        <div class="conf-val">${val}</div>
+        <div class="conf-pct">${pct}%</div>
+      </div>`;
+    }
+  }
+  html += `</div>`;
+  html += `<div style="margin-top:14px;font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);display:flex;gap:16px;">
+    <span style="color:var(--teal)">■ Correct</span>
+    <span style="color:var(--rose)">■ Misclassified</span>
+    <span>Total: ${total} samples</span>
+  </div>`;
+  document.getElementById('conf-matrix-container').innerHTML = html;
+}
+
+// ═══════════════════════════════════════════════
+// CONFIDENCE AREA CHART
+// ═══════════════════════════════════════════════
+function buildConfidenceData() {
+  // With K=5, confidence = share of the 5 neighbours voting for the predicted class.
+  // Counts are the real test-set values from predict_proba (30 flowers).
+  const bins = [40, 60, 80, 100];
+  const dist = [0, 5, 1, 24];
+  return { labels: bins.map(v=>v+'%'), dist };
+}
+
+function initConfidenceChart() {
+  const ctx = document.getElementById('chart-confidence').getContext('2d');
+  const d = buildConfidenceData();
+  charts.confidence = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: d.labels,
+      datasets: [{
+        label: 'Sample Count',
+        data: d.dist,
+        borderColor: '#34d399',
+        backgroundColor: 'rgba(52,211,153,0.15)',
+        borderWidth: 2,
+        fill: true,
+        tension: 0.5,
+        pointBackgroundColor: '#34d399',
+        pointRadius: 3
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      scales: {
+        x: { title: { display: true, text: 'Confidence %', color: '#7a90b5' }, grid: { display: false } },
+        y: { title: { display: true, text: 'Frequency', color: '#7a90b5' }, grid: { color: 'rgba(255,255,255,0.05)' } }
+      },
+      plugins: { legend: { display: false }, tooltip: tooltipPlugin }
+    }
+  });
+}
+
+function updateConfidenceChart() {
+  const d = buildConfidenceData();
+  charts.confidence.data.datasets[0].data = d.dist;
+  charts.confidence.update('active');
+}
+
+// ═══════════════════════════════════════════════
+// CORRELATION HEATMAP
+// ═══════════════════════════════════════════════
+function pearson(a, b) {
+  const n = a.length;
+  const ma = a.reduce((s,v)=>s+v,0)/n, mb = b.reduce((s,v)=>s+v,0)/n;
+  let num=0, da=0, db=0;
+  for (let i=0;i<n;i++) { num+=(a[i]-ma)*(b[i]-mb); da+=(a[i]-ma)**2; db+=(b[i]-mb)**2; }
+  return da && db ? num/Math.sqrt(da*db) : 0;
+}
+
+function renderCorrelationMatrix() {
+  const feats = [
+    { key: 'sl', label: 'Sepal L' },
+    { key: 'sw', label: 'Sepal W' },
+    { key: 'pl', label: 'Petal L' },
+    { key: 'pw', label: 'Petal W' }
+  ];
+  const d = filteredData;
+  if (!d.length) { document.getElementById('corr-matrix-container').innerHTML = '<div style="color:var(--muted);font-size:12px;padding:20px">No data</div>'; return; }
+
+  const arrays = feats.map(f => d.map(r => r[f.key]));
+  const matrix = feats.map((_,i) => feats.map((_,j) => pearson(arrays[i], arrays[j])));
+
+  function heatColor(v) {
+    if (v >= 0.9) return 'rgba(15,212,192,0.75)';
+    if (v >= 0.7) return 'rgba(15,212,192,0.45)';
+    if (v >= 0.5) return 'rgba(15,212,192,0.25)';
+    if (v >= 0.2) return 'rgba(255,255,255,0.08)';
+    if (v >= -0.2) return 'rgba(255,255,255,0.03)';
+    if (v >= -0.5) return 'rgba(251,113,133,0.2)';
+    return 'rgba(251,113,133,0.4)';
+  }
+
+  let html = `<div class="corr-matrix">`;
+  html += `<div></div>`;
+  feats.forEach(f => html += `<div class="corr-header-cell">${f.label}</div>`);
+  for (let i = 0; i < 4; i++) {
+    html += `<div class="corr-label">${feats[i].label}</div>`;
+    for (let j = 0; j < 4; j++) {
+      const v = matrix[i][j];
+      html += `<div class="corr-cell" style="background:${heatColor(v)};color:${Math.abs(v)>0.5?'#e2eaf7':'#7a90b5'}">${v.toFixed(2)}</div>`;
+    }
+  }
+  html += `</div>`;
+  document.getElementById('corr-matrix-container').innerHTML = html;
+}
+
+// ═══════════════════════════════════════════════
+// STACKED BAR
+// ═══════════════════════════════════════════════
+function buildStackedData() {
+  function categorize(d) {
+    const avg = (d.sl + d.sw + d.pl + d.pw) / 4;
+    if (avg < 2.5) return 'small';
+    if (avg < 4.0) return 'medium';
+    return 'large';
+  }
+  const categories = ['small','medium','large'];
+  const species = ['Iris-setosa','Iris-versicolor','Iris-virginica'];
+  return species.map(sp => {
+    const sdata = filteredData.filter(d => d.species === sp);
+    return {
+      label: sp.replace('Iris-',''),
+      data: categories.map(cat => sdata.filter(d => categorize(d) === cat).length),
+      backgroundColor: COLORS_A[sp],
+      borderColor: COLORS[sp],
+      borderWidth: 1
+    };
+  });
+}
+
+function initStackedBar() {
+  const ctx = document.getElementById('chart-stacked').getContext('2d');
+  charts.stacked = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: ['Small Features','Medium Features','Large Features'],
+      datasets: buildStackedData()
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      scales: {
+        x: { stacked: true, grid: { display: false } },
+        y: { stacked: true, grid: { color: 'rgba(255,255,255,0.05)' } }
+      },
+      plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, pointStyleWidth: 8 }}, tooltip: tooltipPlugin }
+    }
+  });
+}
+
+function updateStackedBar() {
+  charts.stacked.data.datasets = buildStackedData();
+  charts.stacked.update('active');
+}
+
+// ═══════════════════════════════════════════════
+// BUBBLE CHART
+// ═══════════════════════════════════════════════
+function initBubbleChart() {
+  const ctx = document.getElementById('chart-bubble').getContext('2d');
+  charts.bubble = new Chart(ctx, {
+    type: 'bubble',
+    data: {
+      datasets: [
+        // x = variance (cm²); y = 5-fold CV accuracy of KNN (K=5) using only this feature
+        { label: 'Petal Length', data: [{ x: 3.11, y: 0.93, r: 20 }], backgroundColor: 'rgba(15,212,192,0.6)', borderColor: '#0fd4c0', borderWidth: 1 },
+        { label: 'Petal Width', data: [{ x: 0.58, y: 0.96, r: 21 }], backgroundColor: 'rgba(167,139,250,0.6)', borderColor: '#a78bfa', borderWidth: 1 },
+        { label: 'Sepal Length', data: [{ x: 0.69, y: 0.67, r: 12 }], backgroundColor: 'rgba(251,113,133,0.6)', borderColor: '#fb7185', borderWidth: 1 },
+        { label: 'Sepal Width', data: [{ x: 0.19, y: 0.51, r: 8 }], backgroundColor: 'rgba(52,211,153,0.6)', borderColor: '#34d399', borderWidth: 1 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      scales: {
+        x: { title: { display: true, text: 'Feature Variance', color: '#7a90b5' }, grid: { color: 'rgba(255,255,255,0.05)' } },
+        y: { min: 0, max: 1.1, title: { display: true, text: 'Accuracy (feature alone)', color: '#7a90b5' }, grid: { color: 'rgba(255,255,255,0.05)' } }
+      },
+      plugins: {
+        legend: { position: 'bottom', labels: { usePointStyle: true, pointStyleWidth: 8 }},
+        tooltip: { ...tooltipPlugin, callbacks: { label: ctx => ` ${ctx.dataset.label}: var=${ctx.parsed.x}, accuracy alone=${Math.round(ctx.parsed.y*100)}%` }}
+      }
+    }
+  });
+}
+
+// ═══════════════════════════════════════════════
+// CLASSIFICATION REPORT
+// ═══════════════════════════════════════════════
+function renderClassificationReport() {
+  // Real held-out test-set results (K=5, from the notebook's classification_report)
+  const specs = [
+    { name: 'Iris-setosa', cls: 'row-setosa', p: 1.00, r: 1.00, f1: 1.00, n: 10 },
+    { name: 'Iris-versicolor', cls: 'row-versicolor', p: 0.83, r: 1.00, f1: 0.91, n: 10 },
+    { name: 'Iris-virginica', cls: 'row-virginica', p: 1.00, r: 0.80, f1: 0.89, n: 10 }
+  ];
+
+  function bar(v) {
+    const w = Math.round(v * 50);
+    return `<span class="clf-bar" style="width:${w}px"></span>`;
+  }
+
+  let rows = '';
+  let n_total = 0;
+  specs.forEach(({ name, cls, p, r, f1, n }) => {
+    n_total += n;
+    rows += `<tr class="${cls}">
+      <td>${name}</td>
+      <td>${p.toFixed(2)}${bar(p)}</td>
+      <td>${r.toFixed(2)}${bar(r)}</td>
+      <td>${f1.toFixed(2)}${bar(f1)}</td>
+      <td>${n}</td>
+    </tr>`;
+  });
+
+  const avg_p = 0.94, avg_r = 0.93, avg_f1 = 0.93;
+  rows += `<tr class="row-avg">
+    <td>Macro Avg</td>
+    <td>${avg_p.toFixed(2)}${bar(avg_p)}</td>
+    <td>${avg_r.toFixed(2)}${bar(avg_r)}</td>
+    <td>${avg_f1.toFixed(2)}${bar(avg_f1)}</td>
+    <td>${n_total}</td>
+  </tr>`;
+
+  document.getElementById('clf-report').innerHTML = `
+    <table class="clf-table">
+      <thead><tr><th>Class</th><th>Precision</th><th>Recall</th><th>F1-Score</th><th>Support</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+}
+
+// ═══════════════════════════════════════════════
+// AI INSIGHTS
+// ═══════════════════════════════════════════════
+const INSIGHT_DEFS = [
+  {
+    icon: '🎯',
+    title: 'Setosa — Perfect Separation',
+    desc: (d) => {
+      const n = d.filter(x=>x.species==='Iris-setosa').length;
+      return `All 10 Setosa test flowers were classified correctly (${n} Setosa in current view). Small petals put Setosa far away from the other two species.`;
+    }
+  },
+  {
+    icon: '📐',
+    title: 'Petal Dims Drive Predictions',
+    desc: (d) => {
+      return 'Using one feature alone, Petal Width reaches 96% and Petal Length 93% CV accuracy, versus 67% and 51% for the sepal features.';
+    }
+  },
+  {
+    icon: '📈',
+    title: 'Stable Accuracy Across K',
+    desc: (d) => {
+      return 'Cross-validated accuracy stays between 94% and 97% for K=1 to K=15. K=5 was picked on the training set only, so the test set stays an honest check.';
+    }
+  },
+  {
+    icon: '🔀',
+    title: 'Versicolor / Virginica Boundary',
+    desc: (d) => {
+      const v1 = d.filter(x=>x.species==='Iris-versicolor').length;
+      const v2 = d.filter(x=>x.species==='Iris-virginica').length;
+      return `Both test-set mistakes are Virginica predicted as Versicolor. These two species overlap in petal length (${v1} Versicolor and ${v2} Virginica in current view).`;
+    }
+  },
+  {
+    icon: '🧹',
+    title: 'Leakage Removed',
+    desc: (d) => {
+      return 'An earlier version scored 100% because the row Id was used as a feature: the CSV is sorted by species. Dropping it gives the honest 93–96%.';
+    }
+  }
+];
+
+function updateInsights() {
+  const grid = document.getElementById('insights-grid');
+  grid.innerHTML = INSIGHT_DEFS.map(ins => `
+    <div class="insight-card">
+      <div class="insight-icon">${ins.icon}</div>
+      <div class="insight-body">
+        <div class="insight-title">${ins.title}</div>
+        <div class="insight-desc">${ins.desc(filteredData)}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ═══════════════════════════════════════════════
+// UPDATE ALL
+// ═══════════════════════════════════════════════
+function updateAllCharts() {
+  updateDonut();
+  updateScatter();
+  updateHistogram();
+  updateStackedBar();
+  updateConfidenceChart();
+  renderConfusionMatrix();
+  renderCorrelationMatrix();
+  renderClassificationReport();
+}
+
+// ═══════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════
+window.addEventListener('DOMContentLoaded', () => {
+  initDonut();
+  initRadar();
+  initKChart();
+  initHistogram();
+  initScatter();
+  initConfidenceChart();
+  initStackedBar();
+  initBubbleChart();
+  renderConfusionMatrix();
+  renderCorrelationMatrix();
+  renderClassificationReport();
+  updateInsights();
+});
+</script>
+</body>
+</html>

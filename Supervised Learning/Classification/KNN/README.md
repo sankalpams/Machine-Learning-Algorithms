@@ -75,36 +75,36 @@ Evaluated model performance using:
 
 ## 📉 Model Performance
 
-Model Accuracy:
+| Metric | Score |
+|---|---|
+| 5-fold cross-validated accuracy | **96.0% ± 2.5%** |
+| Test accuracy (30 flowers) | 93.3% |
+| Macro precision / recall / F1 | 0.94 / 0.93 / 0.93 |
+| Best K (chosen by cross-validation on the training set) | 5 |
 
-```python
-Accuracy = 1.0
-```
-
-The KNN model achieved 100% accuracy on the test dataset.
+> **Data leakage fixed:** an earlier version reported 100% accuracy because the row `Id` column was used as a feature. The CSV is sorted by species (Id 1–50 = setosa, 51–100 = versicolor, 101–150 = virginica), so the Id gave away the answer. Dropping it gives the honest score above.
 
 ---
 
 ## 📷 Visualizations
 
 ### 🌺 Pairplot Visualization
-<img src = "https://github.com/sankalpams/Machine-Learning-Algorithms/blob/12471661cd3ab0f00a6a6410c83f539a42c207d7/Supervised%20Learning/Classification/KNN/Visuals/Pairplot.png" height = "400" width = "550">
+<img src = "Visuals/Pairplot.png" height = "400" width = "550">
 
 ### 🔥 Confusion Matrix
-<img src = "https://github.com/sankalpams/Machine-Learning-Algorithms/blob/12471661cd3ab0f00a6a6410c83f539a42c207d7/Supervised%20Learning/Classification/KNN/Visuals/Confusion%20Matrix.png" height = "400" width = "550">
+<img src = "Visuals/Confusion%20Matrix.png" height = "400" width = "550">
 
 ### 📊 K Value vs Accuracy
-<img src = "https://github.com/sankalpams/Machine-Learning-Algorithms/blob/12471661cd3ab0f00a6a6410c83f539a42c207d7/Supervised%20Learning/Classification/KNN/Visuals/K%20Value%20vs%20Accuracy.png" height = "400" width = "550">
+<img src = "Visuals/K%20Value%20vs%20Accuracy.png" height = "400" width = "550">
 
 ---
 
 ## 🎯 Results
-The KNN model successfully classified iris flowers into their correct species with excellent accuracy.
+- Setosa is always classified correctly. Its small petals set it far apart from the other two species.
+- Both test-set mistakes are *virginica* predicted as *versicolor*, the two species whose petal sizes overlap.
+- Petal length and petal width carry most of the information: using petal width alone already reaches 96% accuracy.
 
-The model was able to:
-- Identify flower species accurately
-- Learn feature patterns effectively
-- Achieve strong classification performance
+An interactive dashboard of these results is in [`iris_knn_dashboard.html`](iris_knn_dashboard.html).
 
 ---
 
@@ -114,4 +114,5 @@ The model was able to:
 - K-Nearest Neighbors Algorithm
 - Feature Scaling
 - Model Evaluation
+- Cross-Validation & Data Leakage
 - Data Visualization
