@@ -46,8 +46,8 @@ It helps telecom companies identify high-risk customers and improve retention st
 
 ## 🔄 Workflow
 
-1. Data Upload (Google Colab)
-2. Data Cleaning & Preprocessing
+1. Load Data (`Telco_customer_churn.xlsx`)
+2. Remove Leaking & ID Columns
 3. Handling Missing Values
 4. Encoding Categorical Variables
 5. Feature Scaling
@@ -60,38 +60,40 @@ It helps telecom companies identify high-risk customers and improve retention st
 ## 📊 Model Performance
 
 ### ✅ Confusion Matrix
-![image alt](https://github.com/sankalpams/Machine-Learning-Algorithms/blob/61208bebe78dd7f268b35b1bec8df23338c5868f/Supervised%20Learning/Classification/Logistic%20Regression/Confusion%20Matrix.png)
+![image alt](Visuals/Confusion%20Matrix.png)
 
-* True Negatives: 1009
-* True Positives: 400
-* No misclassifications (Perfect prediction)
+| Metric | Score |
+|---|---|
+| Accuracy | **80.0%** (baseline "always no churn": 73.5%) |
+| ROC AUC | **0.85** |
+| Churn recall | 57% |
+| Churn precision | 64% |
+
+> **Data leakage fixed:** an earlier version showed a perfect 100% / AUC 1.00. That was because `Churn Label`, `Churn Score` and `Churn Reason` (which are the answer in another form) were used as features. They are now dropped, along with IDs and location columns, and categories are one-hot encoded.
 
 ---
 
 ### 📈 ROC Curve
-![image alt](https://github.com/sankalpams/Machine-Learning-Algorithms/blob/61208bebe78dd7f268b35b1bec8df23338c5868f/Supervised%20Learning/Classification/Logistic%20Regression/ROC%20Curve.png)
+![image alt](Visuals/ROC%20Curve.png)
 
-* AUC Score: **1.00**
-* Indicates an excellent model performance
+* AUC Score: **0.85**: the model ranks a random churner above a random non-churner 85% of the time
 
 ---
 
 ### 📉 Feature Importance
-![image alt](https://github.com/sankalpams/Machine-Learning-Algorithms/blob/61208bebe78dd7f268b35b1bec8df23338c5868f/Supervised%20Learning/Classification/Logistic%20Regression/Feature%20Importance.png)
+![image alt](Visuals/Feature%20Importance.png)
 
-* Most influential features:
-  * Churn Score
-  * Monthly Charges
-  * Paperless Billing
-  * Tenure / Contract
+* Raise churn risk: fiber-optic internet, electronic-check payment, paperless billing, streaming services
+* Lower churn risk: long tenure, one- and two-year contracts, having dependents, online security / tech support
 
 ---
 
 ## 💡 Key Insights
 
-* Customers with higher monthly charges are more likely to churn
+* New customers on month-to-month contracts are the most likely to leave
 * Contract type plays a significant role in retention
-* Logistic Regression performs extremely well on this dataset
+* The model catches about 57% of churners. Tuning the decision threshold or using `class_weight='balanced'` would catch more
+* A "perfect" score is a warning sign: always check that no feature gives away the target
 
 
 ## 👤 Author
