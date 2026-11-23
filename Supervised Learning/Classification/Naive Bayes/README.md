@@ -59,7 +59,7 @@ Text Preprocessing
       ↓
 Feature Extraction (CountVectorizer)
       ↓
-Train/Test Split
+Train/Test Split (grouped by tweet id)
       ↓
 Multinomial Naive Bayes Training
       ↓
@@ -88,28 +88,30 @@ The project uses the Multinomial Naive Bayes algorithm, which is commonly used f
 
 | Metric | Score |
 |---|---|
-| Accuracy | 85% |
-| Precision | 84% |
-| Recall | 86% |
-| F1 Score | 85% |
+| Accuracy | 78.6% |
+| Precision | 80.0% |
+| Recall | 74.9% |
+| F1 Score | 77.4% |
+
+> **Honest evaluation:** the dataset contains ~6 slightly reworded copies of every tweet. A random split puts copies of the same tweet in both train and test, which inflated accuracy to 88.5%. The split is now grouped by tweet id, so the model is tested only on tweets it has never seen.
 
 ---
 # 📸 Visualizations
 
 ## 📌 Sentiment Distribution
-<img src = "https://github.com/sankalpams/Machine-Learning-Algorithms/blob/6c6fe8a8be47bf901378195ea80ec06bfcfc2a98/Supervised%20Learning/Classification/Naive%20Bayes/Visuals/Sentiment%20Distribution.png" height = "350">
+<img src = "Visuals/Sentiment%20Distribution.png" height = "350">
 
 ## 📌 Confusion Matrix
-<img src = "https://github.com/sankalpams/Machine-Learning-Algorithms/blob/6c6fe8a8be47bf901378195ea80ec06bfcfc2a98/Supervised%20Learning/Classification/Naive%20Bayes/Visuals/Confusion%20Matrix.png" height = "350">
+<img src = "Visuals/Confusion%20Matrix.png" height = "350">
 
 ## 📌 Model Performance Metrics
-<img src = "https://github.com/sankalpams/Machine-Learning-Algorithms/blob/6c6fe8a8be47bf901378195ea80ec06bfcfc2a98/Supervised%20Learning/Classification/Naive%20Bayes/Visuals/Model%20Performace%20Matrics.png" height = "350">
+<img src = "Visuals/Model%20Performance%20Metrics.png" height = "350">
 
 ## 📌 Positive Word Cloud
-<img src = "https://github.com/sankalpams/Machine-Learning-Algorithms/blob/6c6fe8a8be47bf901378195ea80ec06bfcfc2a98/Supervised%20Learning/Classification/Naive%20Bayes/Visuals/Positive%20WordCloud.png" height = "350">
+<img src = "Visuals/Positive%20WordCloud.png" height = "350">
 
 ## 📌 Negative Word Cloud
-<img src = "https://github.com/sankalpams/Machine-Learning-Algorithms/blob/6c6fe8a8be47bf901378195ea80ec06bfcfc2a98/Supervised%20Learning/Classification/Naive%20Bayes/Visuals/Negetive%20WordCloud.png" height = "350">
+<img src = "Visuals/Negative%20WordCloud.png" height = "350">
 
 
 # 📊 Key Insights
@@ -117,4 +119,5 @@ The project uses the Multinomial Naive Bayes algorithm, which is commonly used f
 - Positive and negative tweets are nearly balanced
 - Multinomial Naive Bayes performs effectively for sentiment classification
 - Frequently occurring words strongly influence sentiment prediction
-- NLP preprocessing significantly improves model accuracy
+- Splitting near-duplicate data correctly matters more than any model tweak: it changed accuracy by 10 points
+- The model is slightly better at spotting negative tweets (recall 0.82) than positive ones (0.75)
