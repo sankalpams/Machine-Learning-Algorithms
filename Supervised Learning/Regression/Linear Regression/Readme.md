@@ -38,18 +38,18 @@ This project predicts salary based on **years of experience** using **Linear Reg
 
 ## 📊 Results
 
-* ✔️ R² Score, MSE, RMSE<br>
+* ✔️ **R² 0.87**, MAE ≈ $12.5k, RMSE ≈ $16.2k (after removing empty rows, 50 duplicates and one $350 data-entry error)<br>
 
 
 
-* ✔️ Scatter Plot + Regression Line <br> <img src = "https://github.com/sankalpams/Machine-Learning-Algorithms/blob/df1bf37cd793f8c92b26e35b0007321e7de984ed/Supervised%20Learning/Regression/Linear%20Regression/Visuals/Regression%20Line.png" width = "500"/>
+* ✔️ Scatter Plot + Regression Line <br> <img src = "Visuals/Regression%20Line.png" width = "500"/>
 
 
-* ✔️ Actual vs Predicted Plot <br> <img src= "https://github.com/sankalpams/Machine-Learning-Algorithms/blob/df1bf37cd793f8c92b26e35b0007321e7de984ed/Supervised%20Learning/Regression/Linear%20Regression/Visuals/Actual%20vs%20Predicted%20Plot.png" width="500"/>)
+* ✔️ Actual vs Predicted Plot <br> <img src= "Visuals/Actual%20vs%20Predicted%20Plot.png" width="500"/>
 
 
 
-* ✔️ Residual Plot <br> <img src="https://github.com/sankalpams/Machine-Learning-Algorithms/blob/df1bf37cd793f8c92b26e35b0007321e7de984ed/Supervised%20Learning/Regression/Linear%20Regression/Visuals/Residual%20Plot.png" width="500"/>
+* ✔️ Residual Plot <br> <img src="Visuals/Residual%20Plot.png" width="500"/>
 ---
 
 ## 💡 Insight
