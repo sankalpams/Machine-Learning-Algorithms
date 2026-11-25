@@ -85,13 +85,13 @@ K = 5
 ## 📷 Visualizations
 
 ### Customer Distribution
-<img src = "https://github.com/sankalpams/Machine-Learning-Algorithms/blob/0468f73f9d89899ea68432d892cacdc7e251f794/Unsupervised%20Learning/Clustering/K-Means%20Clustering/Visuals/Customer%20Distribution.png" height="350">
+<img src = "Visuals/Customer%20Distribution.png" height="350">
 
 ### Elbow Method Graph
-<img src = "https://github.com/sankalpams/Machine-Learning-Algorithms/blob/0468f73f9d89899ea68432d892cacdc7e251f794/Unsupervised%20Learning/Clustering/K-Means%20Clustering/Visuals/Elbow%20Method%20Graph.png" height ="350">
+<img src = "Visuals/Elbow%20Method%20Graph.png" height ="350">
 
 ### Final Customer Segments
-<img src = "https://github.com/sankalpams/Machine-Learning-Algorithms/blob/0468f73f9d89899ea68432d892cacdc7e251f794/Unsupervised%20Learning/Clustering/K-Means%20Clustering/Visuals/Final%20Customer%20Segments.png" height = "350">
+<img src = "Visuals/Final%20Customer%20Segments.png" height = "350">
 
 ## 🎯 Results
 The K-Means model successfully segmented customers into multiple groups based on their spending behavior and annual income.
