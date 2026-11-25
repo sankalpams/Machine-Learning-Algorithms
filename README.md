@@ -3,15 +3,6 @@
 A comprehensive collection of hands-on projects covering essential Machine Learning algorithms every data scientist should know.
 This repository is designed to strengthen practical understanding, showcase projects, and build a strong GitHub portfolio.
 
-## 📌 Overview
-
-This repository includes implementations of,
-
-* Supervised Learning (Classification & Regression)
-* Unsupervised Learning (Clustering, Association, Anomaly Detection)
-* Semi-Supervised Learning
-* Reinforcement Learning
-
 Each project includes:
 
 * Real world dataset
@@ -19,79 +10,132 @@ Each project includes:
 * Model building
 * Evaluation metrics
 * Visualizations
+* A written conclusion with results and next steps
 
 ---
 
-## 🧠 Algorithms Covered
+## ✅ Completed Projects
+
+| Project | Algorithm | Task | Key result |
+|---|---|---|---|
+| [Salary Prediction](Supervised%20Learning/Regression/Linear%20Regression) | Linear Regression | Regression | R² **0.87**, MAE ≈ $12.5k |
+| [Customer Churn Prediction](Supervised%20Learning/Classification/Logistic%20Regression) | Logistic Regression | Binary classification | Accuracy **80%**, ROC AUC **0.85** (baseline 73.5%) |
+| [Iris Flower Classification](Supervised%20Learning/Classification/KNN) | K-Nearest Neighbors | Multi-class classification | CV accuracy **96%**, test 93% |
+| [Tweet Sentiment Analysis](Supervised%20Learning/Classification/Naive%20Bayes) | Multinomial Naive Bayes | Text classification (NLP) | Accuracy **79%**, F1 0.77 |
+| [Mall Customer Segmentation](Unsupervised%20Learning/Clustering/K-Means%20Clustering) | K-Means | Clustering | 5 named customer segments |
+
+The Iris project also has an interactive [HTML dashboard](Supervised%20Learning/Classification/KNN/iris_knn_dashboard.html) built with Chart.js.
+
+---
+
+## 📊 Highlights
+
+<table>
+<tr>
+<td width="50%"><img src="Supervised%20Learning/Classification/Logistic%20Regression/Visuals/Feature%20Importance.png" alt="Churn feature importance"><br><sub><b>Churn drivers:</b> short tenure and month-to-month contracts raise churn risk, long contracts lower it.</sub></td>
+<td width="50%"><img src="Unsupervised%20Learning/Clustering/K-Means%20Clustering/Visuals/Final%20Customer%20Segments.png" alt="Customer segments"><br><sub><b>Customer segments:</b> K-Means finds 5 groups by income and spending score.</sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="Supervised%20Learning/Regression/Linear%20Regression/Visuals/Actual%20vs%20Predicted%20Plot.png" alt="Actual vs predicted salary"><br><sub><b>Salary model:</b> predicted vs actual salary on the test set.</sub></td>
+<td width="50%"><img src="Supervised%20Learning/Classification/Naive%20Bayes/Visuals/Confusion%20Matrix.png" alt="Sentiment confusion matrix"><br><sub><b>Sentiment model:</b> confusion matrix on unseen tweets.</sub></td>
+</tr>
+</table>
+
+---
+
+## 💡 What I Learned: Catching Data Leakage
+
+Three of these projects first reported scores that were too good to be true. Finding out why was the most valuable part of the work:
+
+- **Churn – 100% → 80%.** The dataset contains `Churn Label`, `Churn Score` and `Churn Reason`, which are the target in another form. Removing them (plus IDs and location codes) gives a realistic model.
+- **Iris – 100% → 96%.** The CSV is sorted by species, so the row `Id` gave away the answer. `K` is now chosen with cross-validation on the training set only, not on the test set.
+- **Sentiment – 88.5% → 79%.** Each tweet appears ~6 times with small rewordings. A random split put copies of the same tweet in both train and test, so the split is now grouped by tweet id.
+
+Other fixes along the way: one-hot encoding instead of label-encoding unordered categories, stratified splits, scaling inside a `Pipeline`, removing duplicate rows and a data-entry outlier, and comparing every classifier against a simple baseline.
+
+---
+
+## 🧠 Algorithms Roadmap
+
+✅ = completed · 🔜 = coming soon
 
 ### 🔷 Supervised Learning
 
 #### 📍 Classification
 
-* Logistic Regression
-* K-Nearest Neighbors (KNN)
-* Naive Bayes
-* Decision Tree
-* Random Forest
-* Support Vector Machine (SVM)
+* ✅ Logistic Regression
+* ✅ K-Nearest Neighbors (KNN)
+* ✅ Naive Bayes
+* 🔜 Decision Tree
+* 🔜 Random Forest
+* 🔜 Support Vector Machine (SVM)
 
 #### 📍 Regression
 
-* Linear Regression
-* Multivariate Regression
-* Lasso Regression
-
----
+* ✅ Linear Regression
+* 🔜 Multivariate Regression
+* 🔜 Lasso Regression
 
 ### 🔶 Unsupervised Learning
 
 #### 📍 Clustering
 
-* K-Means Clustering
-* DBSCAN
-* Principal Component Analysis (PCA)
-* Independent Component Analysis (ICA)
+* ✅ K-Means Clustering
+* 🔜 DBSCAN
+* 🔜 Principal Component Analysis (PCA)
+* 🔜 Independent Component Analysis (ICA)
 
 #### 📍 Association
 
-* Apriori Algorithm
-* FP-Growth
+* 🔜 Apriori Algorithm
+* 🔜 FP-Growth
 
 #### 📍 Anomaly Detection
 
-* Z-Score Method
-* Isolation Forest
-
----
+* 🔜 Z-Score Method
+* 🔜 Isolation Forest
 
 ### 🔷 Semi-Supervised Learning
 
-* Self-Training
-* Co-Training
-
----
+* 🔜 Self-Training
+* 🔜 Co-Training
 
 ### 🔷 Reinforcement Learning
 
 #### 📍 Model-Free
 
-* Q-Learning
-* Policy Optimization
+* 🔜 Q-Learning
+* 🔜 Policy Optimization
 
 #### 📍 Model-Based
 
-* Model Learning Approaches
+* 🔜 Model Learning Approaches
 
 ---
 
-## 📊 Datasets Used
+## ▶️ Run Locally
 
-Datasets are sourced from:
+```bash
+git clone https://github.com/sankalpams/Machine-Learning-Algorithms.git
+cd Machine-Learning-Algorithms
+pip install -r requirements.txt
+jupyter notebook
+```
 
-* Kaggle
-* UCI Machine Learning Repository
-* OpenML
-* Public datasets (e.g., MNIST, CIFAR-10)
+Open any notebook and run all cells. Data is loaded from the notebook's own folder, so nothing needs to be uploaded. The notebooks also run on Google Colab if you upload the dataset next to them.
+
+---
+
+## 📂 Datasets Used
+
+| Dataset | Source |
+|---|---|
+| Salary Data | [Kaggle](https://www.kaggle.com/datasets/rkiattisak/salaly-prediction-for-beginer) |
+| IBM Telco Customer Churn | [Kaggle](https://www.kaggle.com/datasets/yeanzc/telco-customer-churn-ibm-dataset) |
+| Iris | [UCI / Kaggle](https://www.kaggle.com/datasets/uciml/iris) |
+| Twitter Entity Sentiment Analysis | [Kaggle](https://www.kaggle.com/datasets/jp797498e/twitter-entity-sentiment-analysis) |
+| Mall Customer Segmentation | [Kaggle](https://www.kaggle.com/datasets/vjchoudhary7/customer-segmentation-tutorial-in-python) |
+
 ---
 
 ## ⚙️ Technologies Used
@@ -101,17 +145,8 @@ Datasets are sourced from:
 * Pandas
 * Scikit-learn
 * Matplotlib / Seaborn
-* Jupyter Notebook
-
----
-
-## 📈 Key Features
-
-✔ Clean and well-structured code<br/>
-✔ Visualizations for better understanding<br/>
-✔ Comparison between algorithms<br/>
-✔ Real world problem statements<br/>
-✔ Beginner-friendly explanations<br/>
+* WordCloud
+* Jupyter Notebook / Google Colab
 
 ---
 
@@ -123,6 +158,7 @@ Datasets are sourced from:
 * Practice real-world problem solving
 
 ---
+
 ## 🤝 Contributing
 
 Contributions are welcome!
