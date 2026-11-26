@@ -6,3 +6,6 @@ seaborn>=0.13
 wordcloud>=1.9
 openpyxl>=3.1
 jupyter
+mlxtend>=0.23
+gymnasium>=1.0
+torch
