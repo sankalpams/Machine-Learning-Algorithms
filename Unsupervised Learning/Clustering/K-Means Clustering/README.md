@@ -1,3 +1,5 @@
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/sankalpams/Machine-Learning-Algorithms/blob/main/Unsupervised%20Learning/Clustering/K-Means%20Clustering/Mall_Customer_Segmentation_K_Means_Clustering.ipynb)
+
 # Customer Segmentation using K-Means Clustering
 
 ## 📌 Project Overview

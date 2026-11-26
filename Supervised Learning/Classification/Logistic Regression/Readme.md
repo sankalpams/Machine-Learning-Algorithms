@@ -1,3 +1,5 @@
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/sankalpams/Machine-Learning-Algorithms/blob/main/Supervised%20Learning/Classification/Logistic%20Regression/Customer_Churn_Prediction_using_Logistic_Regression.ipynb)
+
 # 📊 Telco Customer Churn Prediction using Logistic Regression
 
 ## 📌 Overview

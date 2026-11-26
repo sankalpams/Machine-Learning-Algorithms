@@ -1,3 +1,5 @@
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/sankalpams/Machine-Learning-Algorithms/blob/main/Supervised%20Learning/Classification/Naive%20Bayes/Naive_bayes_sentiment_analysis.ipynb)
+
 # 🐦 Twitter Sentiment Analysis using Naive Bayes
 
 A professional Natural Language Processing (NLP) project that performs Twitter sentiment classification using the Naive Bayes algorithm.

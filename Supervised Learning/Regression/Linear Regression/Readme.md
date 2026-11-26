@@ -1,3 +1,5 @@
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/sankalpams/Machine-Learning-Algorithms/blob/main/Supervised%20Learning/Regression/Linear%20Regression/Salary_Data_Linear_Regression.ipynb)
+
 # 📊 Salary Prediction using Linear Regression
 
 ## 📌 Overview
