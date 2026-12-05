@@ -16,13 +16,18 @@ Each project includes:
 
 ## ✅ Completed Projects
 
-| Project | Algorithm | Task | Key result |
-|---|---|---|---|
-| [Salary Prediction](Supervised%20Learning/Regression/Linear%20Regression) | Linear Regression | Regression | R² **0.87**, MAE ≈ $12.5k |
-| [Customer Churn Prediction](Supervised%20Learning/Classification/Logistic%20Regression) | Logistic Regression | Binary classification | Accuracy **80%**, ROC AUC **0.85** (baseline 73.5%) |
-| [Iris Flower Classification](Supervised%20Learning/Classification/KNN) | K-Nearest Neighbors | Multi-class classification | CV accuracy **96%**, test 93% |
-| [Tweet Sentiment Analysis](Supervised%20Learning/Classification/Naive%20Bayes) | Multinomial Naive Bayes | Text classification (NLP) | Accuracy **79%**, F1 0.77 |
-| [Mall Customer Segmentation](Unsupervised%20Learning/Clustering/K-Means%20Clustering) | K-Means | Clustering | 5 named customer segments |
+| Project | Algorithm | Task | Key result | Notebook |
+|---|---|---|---|---|
+| [Salary Prediction](Supervised%20Learning/Regression/Linear%20Regression) | Linear Regression | Regression | R² **0.87**, MAE ≈ $12.5k | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/sankalpams/Machine-Learning-Algorithms/blob/main/Supervised%20Learning/Regression/Linear%20Regression/Salary_Data_Linear_Regression.ipynb) |
+| [Building Energy Prediction](Supervised%20Learning/Regression/Multivariate%20Regression) | Multivariate Regression | Multi-output regression | R² 0.74 / 0.68 on **unseen building shapes** | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/sankalpams/Machine-Learning-Algorithms/blob/main/Supervised%20Learning/Regression/Multivariate%20Regression/Building_Energy_Multivariate_Regression.ipynb) |
+| [Student Grade Prediction](Supervised%20Learning/Regression/Lasso%20Regression) | Lasso Regression | Regression + feature selection | CV R² **0.82**; keeps 3 of 43 background features | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/sankalpams/Machine-Learning-Algorithms/blob/main/Supervised%20Learning/Regression/Lasso%20Regression/Student_Grades_Lasso_Regression.ipynb) |
+| [Customer Churn Prediction](Supervised%20Learning/Classification/Logistic%20Regression) | Logistic Regression | Binary classification | Accuracy **80%**, ROC AUC **0.85** (baseline 73.5%) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/sankalpams/Machine-Learning-Algorithms/blob/main/Supervised%20Learning/Classification/Logistic%20Regression/Customer_Churn_Prediction_using_Logistic_Regression.ipynb) |
+| [Iris Flower Classification](Supervised%20Learning/Classification/KNN) | K-Nearest Neighbors | Multi-class classification | CV accuracy **96%**, test 93% | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/sankalpams/Machine-Learning-Algorithms/blob/main/Supervised%20Learning/Classification/KNN/Iris_Flower_Classification_KNN.ipynb) |
+| [Tweet Sentiment Analysis](Supervised%20Learning/Classification/Naive%20Bayes) | Multinomial Naive Bayes | Text classification (NLP) | Accuracy **79%**, F1 0.77 | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/sankalpams/Machine-Learning-Algorithms/blob/main/Supervised%20Learning/Classification/Naive%20Bayes/Naive_bayes_sentiment_analysis.ipynb) |
+| [Titanic Survival](Supervised%20Learning/Classification/Decision%20Tree) | Decision Tree | Binary classification | Accuracy **83.6%** (baseline 61.8%), readable rules | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/sankalpams/Machine-Learning-Algorithms/blob/main/Supervised%20Learning/Classification/Decision%20Tree/Titanic_Survival_Decision_Tree.ipynb) |
+| [Adult Income Prediction](Supervised%20Learning/Classification/Random%20Forest) | Random Forest | Binary classification | ROC AUC **0.92** vs 0.78 for a single tree | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/sankalpams/Machine-Learning-Algorithms/blob/main/Supervised%20Learning/Classification/Random%20Forest/Adult_Income_Random_Forest.ipynb) |
+| [Breast Cancer Diagnosis](Supervised%20Learning/Classification/SVM) | Support Vector Machine | Binary classification | Accuracy **97.4%**, malignant recall 92.9% | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/sankalpams/Machine-Learning-Algorithms/blob/main/Supervised%20Learning/Classification/SVM/Breast_Cancer_Diagnosis_SVM.ipynb) |
+| [Mall Customer Segmentation](Unsupervised%20Learning/Clustering/K-Means%20Clustering) | K-Means | Clustering | 5 named customer segments | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/sankalpams/Machine-Learning-Algorithms/blob/main/Unsupervised%20Learning/Clustering/K-Means%20Clustering/Mall_Customer_Segmentation_K_Means_Clustering.ipynb) |
 
 The Iris project also has an interactive [HTML dashboard](Supervised%20Learning/Classification/KNN/iris_knn_dashboard.html) built with Chart.js.
 
@@ -66,15 +71,15 @@ Other fixes along the way: one-hot encoding instead of label-encoding unordered 
 * ✅ Logistic Regression
 * ✅ K-Nearest Neighbors (KNN)
 * ✅ Naive Bayes
-* 🔜 Decision Tree
-* 🔜 Random Forest
-* 🔜 Support Vector Machine (SVM)
+* ✅ Decision Tree
+* ✅ Random Forest
+* ✅ Support Vector Machine (SVM)
 
 #### 📍 Regression
 
 * ✅ Linear Regression
-* 🔜 Multivariate Regression
-* 🔜 Lasso Regression
+* ✅ Multivariate Regression
+* ✅ Lasso Regression
 
 ### 🔶 Unsupervised Learning
 
@@ -122,7 +127,7 @@ pip install -r requirements.txt
 jupyter notebook
 ```
 
-Open any notebook and run all cells. Data is loaded from the notebook's own folder, so nothing needs to be uploaded. The notebooks also run on Google Colab if you upload the dataset next to them.
+Open any notebook and run all cells. Or click a notebook's **Open in Colab** badge: in Colab the data is downloaded automatically from this repository, so nothing needs to be uploaded.
 
 ---
 
@@ -135,6 +140,11 @@ Open any notebook and run all cells. Data is loaded from the notebook's own fold
 | Iris | [UCI / Kaggle](https://www.kaggle.com/datasets/uciml/iris) |
 | Twitter Entity Sentiment Analysis | [Kaggle](https://www.kaggle.com/datasets/jp797498e/twitter-entity-sentiment-analysis) |
 | Mall Customer Segmentation | [Kaggle](https://www.kaggle.com/datasets/vjchoudhary7/customer-segmentation-tutorial-in-python) |
+| Titanic | [OpenML #40945](https://www.openml.org/d/40945) |
+| Adult / Census Income | [UCI #2](https://archive.ics.uci.edu/dataset/2/adult) |
+| Breast Cancer Wisconsin (Diagnostic) | [UCI #17](https://archive.ics.uci.edu/dataset/17/breast+cancer+wisconsin+diagnostic) |
+| Energy Efficiency | [UCI #242](https://archive.ics.uci.edu/dataset/242/energy+efficiency) |
+| Student Performance | [UCI #320](https://archive.ics.uci.edu/dataset/320/student+performance) |
 
 ---
 
