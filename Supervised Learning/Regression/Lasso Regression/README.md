@@ -30,7 +30,7 @@ Lasso adds a penalty that shrinks unhelpful coefficients **exactly to zero**, so
 | Social | going out, free time, romantic relationship, alcohol use |
 | Grades | `G1` (term 1), `G2` (term 2), **`G3` (final grade, target)** |
 
-> 38 students have a final grade of 0 (most likely missed the final exam). They are kept, and discussed in the notebook.
+> 38 students have a final grade of 0, and 13 of them also scored 0 in term 2 (most likely dropped out or missed the final exam). They are kept, and discussed in the notebook.
 
 ---
 
@@ -91,7 +91,7 @@ Lasso adds a penalty that shrinks unhelpful coefficients **exactly to zero**, so
 - **Earlier grades nearly give the answer away** (G2 vs G3: r = 0.90). That model is accurate, but only useful once term grades exist
 - From background alone, final grades are **hard to predict** (R² ≈ 0.10). Most of the variation comes from things the dataset doesn't record
 - **Past class failures** is by far the strongest warning sign. Alcohol use, going out and absences add nothing reliable once it is known
-- Plain linear regression **overfits** the 43 background features (CV R² swings ±0.15 between folds). Lasso's penalty keeps the model stable
+- Plain linear regression **overfits** the 43 background features (CV R² swings ±0.15 between folds). Lasso's penalty keeps the model stable (on the small 79-student test split the two are too close to separate)
 
 ---
 

@@ -25,7 +25,7 @@ This folder contains beginner-level supervised learning projects focused on unde
 |---|---|---|
 | [Salary Prediction](Regression/Linear%20Regression) | Linear Regression | R² **0.87**, MAE ≈ $12.5k |
 | [Building Energy Prediction](Regression/Multivariate%20Regression) | Multivariate Regression | R² 0.74 / 0.68 on **unseen building shapes** |
-| [Student Grade Prediction](Regression/Lasso%20Regression) | Lasso Regression | CV R² **0.82**; keeps 3 of 43 background features |
+| [Student Grade Prediction](Regression/Lasso%20Regression) | Lasso Regression | CV R² **0.82** with term grades; **0.10** from background only (Lasso keeps 3 of 43 features) |
 | [Customer Churn Prediction](Classification/Logistic%20Regression) | Logistic Regression | Accuracy **80%**, ROC AUC **0.85** (baseline 73.5%) |
 | [Iris Flower Classification](Classification/KNN) | K-Nearest Neighbors | CV accuracy **96%**, test 93% |
 | [Tweet Sentiment Analysis](Classification/Naive%20Bayes) | Multinomial Naive Bayes | Accuracy **79%**, F1 0.77 |
