@@ -35,6 +35,11 @@ Each project includes:
 | [Online Retail Product Rules](Unsupervised%20Learning/Association/FP-Growth) | FP-Growth | Association rules | Same itemsets as Apriori; rules up to lift **14** | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/sankalpams/Machine-Learning-Algorithms/blob/main/Unsupervised%20Learning/Association/FP-Growth/Online_Retail_FP_Growth.ipynb) |
 | [NYC Taxi Demand Anomalies](Unsupervised%20Learning/Anomaly%20Detection/Z-Score) | Z-Score | Time-series anomaly detection | Seasonal z-score finds **4/5** real events (plain z-score: 0/5) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/sankalpams/Machine-Learning-Algorithms/blob/main/Unsupervised%20Learning/Anomaly%20Detection/Z-Score/NYC_Taxi_Anomalies_Z_Score.ipynb) |
 | [Credit Card Fraud Detection](Unsupervised%20Learning/Anomaly%20Detection/Isolation%20Forest) | Isolation Forest | Unsupervised anomaly detection | PR-AUC **0.51** vs 0.011 random; top 1% catches 49% of fraud | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/sankalpams/Machine-Learning-Algorithms/blob/main/Unsupervised%20Learning/Anomaly%20Detection/Isolation%20Forest/Credit_Card_Fraud_Isolation_Forest.ipynb) |
+| [SMS Spam with Few Labels](Semi-Supervised%20Learning/Self-Training) | Self-Training | Semi-supervised text classification | 5% labels: spam F1 **0.64 → 0.71** with balanced self-training (naive version collapses) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/sankalpams/Machine-Learning-Algorithms/blob/main/Semi-Supervised%20Learning/Self-Training/SMS_Spam_Self_Training.ipynb) |
+| [Handwritten Digits, Two Views](Semi-Supervised%20Learning/Co-Training) | Co-Training | Semi-supervised multi-view learning | Lifts the weak view **+13 pts**, but self-training wins (91.9% with 32 labels) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/sankalpams/Machine-Learning-Algorithms/blob/main/Semi-Supervised%20Learning/Co-Training/Handwritten_Digits_Co_Training.ipynb) |
+| [Taxi Agent](Reinforcement%20Learning/Model-Free/Q-Learning) | Q-Learning | Tabular reinforcement learning | **100%** of test trips delivered in 13.4 steps (random: 7%) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/sankalpams/Machine-Learning-Algorithms/blob/main/Reinforcement%20Learning/Model-Free/Q-Learning/Taxi_Q_Learning.ipynb) |
+| [CartPole Agent](Reinforcement%20Learning/Model-Free/Policy%20Optimization) | REINFORCE (Policy Gradient) | Deep reinforcement learning | Solved in 515 episodes; balances **500/500** steps | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/sankalpams/Machine-Learning-Algorithms/blob/main/Reinforcement%20Learning/Model-Free/Policy%20Optimization/CartPole_REINFORCE.ipynb) |
+| [FrozenLake Agent](Reinforcement%20Learning/Model-Based/Dyna-Q) | Dyna-Q | Model-based reinforcement learning | Reaches 50% success with roughly **2-3× fewer** real steps than Q-learning (single run) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/sankalpams/Machine-Learning-Algorithms/blob/main/Reinforcement%20Learning/Model-Based/Dyna-Q/FrozenLake_Dyna_Q.ipynb) |
 
 The Iris project also has an interactive [HTML dashboard](Supervised%20Learning/Classification/KNN/iris_knn_dashboard.html) built with Chart.js.
 
@@ -69,7 +74,7 @@ Other fixes along the way: one-hot encoding instead of label-encoding unordered 
 
 ## 🧠 Algorithms Roadmap
 
-✅ = completed · 🔜 = coming soon
+✅ All 22 algorithms completed
 
 ### 🔷 Supervised Learning
 
@@ -112,19 +117,19 @@ Other fixes along the way: one-hot encoding instead of label-encoding unordered 
 
 ### 🔷 Semi-Supervised Learning
 
-* 🔜 Self-Training
-* 🔜 Co-Training
+* ✅ Self-Training
+* ✅ Co-Training
 
 ### 🔷 Reinforcement Learning
 
 #### 📍 Model-Free
 
-* 🔜 Q-Learning
-* 🔜 Policy Optimization
+* ✅ Q-Learning
+* ✅ Policy Optimization (REINFORCE)
 
 #### 📍 Model-Based
 
-* 🔜 Model Learning Approaches
+* ✅ Model Learning Approaches (Dyna-Q)
 
 ---
 
@@ -162,6 +167,9 @@ Open any notebook and run all cells. Or click a notebook's **Open in Colab** bad
 | Online Retail (France subset) | [UCI #352](https://archive.ics.uci.edu/dataset/352/online+retail) |
 | NYC Taxi Passengers | [Numenta Anomaly Benchmark](https://github.com/numenta/NAB) |
 | Credit Card Fraud (sample) | [OpenML #1597](https://www.openml.org/d/1597) |
+| SMS Spam Collection | [UCI #228](https://archive.ics.uci.edu/dataset/228/sms+spam+collection) |
+| Multiple Features (handwritten digits) | [UCI #72](https://archive.ics.uci.edu/dataset/72/multiple+features) |
+| Taxi, CartPole, FrozenLake (RL environments; episode logs generated by the notebooks) | [Gymnasium](https://gymnasium.farama.org/) |
 
 ---
 
@@ -172,6 +180,8 @@ Open any notebook and run all cells. Or click a notebook's **Open in Colab** bad
 * Pandas
 * Scikit-learn
 * mlxtend (Apriori, FP-Growth)
+* PyTorch
+* Gymnasium
 * Matplotlib / Seaborn
 * WordCloud
 * Jupyter Notebook / Google Colab
