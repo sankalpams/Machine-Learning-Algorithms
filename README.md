@@ -28,6 +28,13 @@ Each project includes:
 | [Adult Income Prediction](Supervised%20Learning/Classification/Random%20Forest) | Random Forest | Binary classification | ROC AUC **0.92** vs 0.78 for a single tree | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/sankalpams/Machine-Learning-Algorithms/blob/main/Supervised%20Learning/Classification/Random%20Forest/Adult_Income_Random_Forest.ipynb) |
 | [Breast Cancer Diagnosis](Supervised%20Learning/Classification/SVM) | Support Vector Machine | Binary classification | Accuracy **97.4%**, malignant recall 92.9% | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/sankalpams/Machine-Learning-Algorithms/blob/main/Supervised%20Learning/Classification/SVM/Breast_Cancer_Diagnosis_SVM.ipynb) |
 | [Mall Customer Segmentation](Unsupervised%20Learning/Clustering/K-Means%20Clustering) | K-Means | Clustering | 5 named customer segments | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/sankalpams/Machine-Learning-Algorithms/blob/main/Unsupervised%20Learning/Clustering/K-Means%20Clustering/Mall_Customer_Segmentation_K_Means_Clustering.ipynb) |
+| [Earthquake Zone Detection](Unsupervised%20Learning/Clustering/DBSCAN%20Algorithm) | DBSCAN | Density-based clustering | **22** seismic zones + noise; follows the Ring of Fire | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/sankalpams/Machine-Learning-Algorithms/blob/main/Unsupervised%20Learning/Clustering/DBSCAN%20Algorithm/Earthquake_Zones_DBSCAN.ipynb) |
+| [Wine Chemistry](Unsupervised%20Learning/Dimensionality%20Reduction/PCA) | PCA | Dimensionality reduction | 13 → 2 components keeps **95.5%** classification accuracy (vs 98.3%) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/sankalpams/Machine-Learning-Algorithms/blob/main/Unsupervised%20Learning/Dimensionality%20Reduction/PCA/Wine_PCA.ipynb) |
+| [EEG Eye-Artifact Removal](Unsupervised%20Learning/Dimensionality%20Reduction/ICA) | ICA | Blind source separation | Eye artifact **2.74× → 0.93×**, 97% of distant brain signal kept | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/sankalpams/Machine-Learning-Algorithms/blob/main/Unsupervised%20Learning/Dimensionality%20Reduction/ICA/EEG_Artifact_Removal_ICA.ipynb) |
+| [Grocery Basket Analysis](Unsupervised%20Learning/Association/Apriori) | Apriori | Association rules | 532 rules; curd → milk + yogurt (lift **3.4**) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/sankalpams/Machine-Learning-Algorithms/blob/main/Unsupervised%20Learning/Association/Apriori/Grocery_Basket_Apriori.ipynb) |
+| [Online Retail Product Rules](Unsupervised%20Learning/Association/FP-Growth) | FP-Growth | Association rules | Same itemsets as Apriori; rules up to lift **14** | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/sankalpams/Machine-Learning-Algorithms/blob/main/Unsupervised%20Learning/Association/FP-Growth/Online_Retail_FP_Growth.ipynb) |
+| [NYC Taxi Demand Anomalies](Unsupervised%20Learning/Anomaly%20Detection/Z-Score) | Z-Score | Time-series anomaly detection | Seasonal z-score finds **4/5** real events (plain z-score: 0/5) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/sankalpams/Machine-Learning-Algorithms/blob/main/Unsupervised%20Learning/Anomaly%20Detection/Z-Score/NYC_Taxi_Anomalies_Z_Score.ipynb) |
+| [Credit Card Fraud Detection](Unsupervised%20Learning/Anomaly%20Detection/Isolation%20Forest) | Isolation Forest | Unsupervised anomaly detection | PR-AUC **0.51** vs 0.011 random; top 1% catches 49% of fraud | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/sankalpams/Machine-Learning-Algorithms/blob/main/Unsupervised%20Learning/Anomaly%20Detection/Isolation%20Forest/Credit_Card_Fraud_Isolation_Forest.ipynb) |
 
 The Iris project also has an interactive [HTML dashboard](Supervised%20Learning/Classification/KNN/iris_knn_dashboard.html) built with Chart.js.
 
@@ -86,19 +93,22 @@ Other fixes along the way: one-hot encoding instead of label-encoding unordered 
 #### 📍 Clustering
 
 * ✅ K-Means Clustering
-* 🔜 DBSCAN
-* 🔜 Principal Component Analysis (PCA)
-* 🔜 Independent Component Analysis (ICA)
+* ✅ DBSCAN
+
+#### 📍 Dimensionality Reduction
+
+* ✅ Principal Component Analysis (PCA)
+* ✅ Independent Component Analysis (ICA)
 
 #### 📍 Association
 
-* 🔜 Apriori Algorithm
-* 🔜 FP-Growth
+* ✅ Apriori Algorithm
+* ✅ FP-Growth
 
 #### 📍 Anomaly Detection
 
-* 🔜 Z-Score Method
-* 🔜 Isolation Forest
+* ✅ Z-Score Method
+* ✅ Isolation Forest
 
 ### 🔷 Semi-Supervised Learning
 
@@ -145,6 +155,13 @@ Open any notebook and run all cells. Or click a notebook's **Open in Colab** bad
 | Breast Cancer Wisconsin (Diagnostic) | [UCI #17](https://archive.ics.uci.edu/dataset/17/breast+cancer+wisconsin+diagnostic) |
 | Energy Efficiency | [UCI #242](https://archive.ics.uci.edu/dataset/242/energy+efficiency) |
 | Student Performance | [UCI #320](https://archive.ics.uci.edu/dataset/320/student+performance) |
+| USGS Earthquake Catalog (M4.5+, 30 days) | [USGS](https://earthquake.usgs.gov/earthquakes/feed/v1.0/csv.php) |
+| Wine | [UCI #109](https://archive.ics.uci.edu/dataset/109/wine) |
+| EEG Eye State | [UCI #264](https://archive.ics.uci.edu/dataset/264/eeg+eye+state) |
+| Groceries | [R arules (GitHub copy)](https://github.com/stedy/Machine-Learning-with-R-datasets) |
+| Online Retail (France subset) | [UCI #352](https://archive.ics.uci.edu/dataset/352/online+retail) |
+| NYC Taxi Passengers | [Numenta Anomaly Benchmark](https://github.com/numenta/NAB) |
+| Credit Card Fraud (sample) | [OpenML #1597](https://www.openml.org/d/1597) |
 
 ---
 
@@ -154,6 +171,7 @@ Open any notebook and run all cells. Or click a notebook's **Open in Colab** bad
 * NumPy
 * Pandas
 * Scikit-learn
+* mlxtend (Apriori, FP-Growth)
 * Matplotlib / Seaborn
 * WordCloud
 * Jupyter Notebook / Google Colab
